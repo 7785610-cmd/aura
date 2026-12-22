@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0A0A0D">
+<title>AURA</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AURA">
+<meta property="og:title" content="Профиль в AURA">
+<meta property="og:description" content="Откройте профиль или установите AURA на iPhone">
+<meta property="og:image" content="https://7785610-cmd.github.io/aura/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0A0A0D; --surface: #17171D; --ink: #F4EFE6; --muted: #A09DA8;
+    --ring: #FEE440, #F15BB5, #9B5DE5, #6FD6E8, #FEE440;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(28px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+    background: var(--bg); color: var(--ink);
+    font: 300 17px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    text-align: center; -webkit-text-size-adjust: 100%;
+  }
+  .wordmark { margin: 0; font: 500 19px/1 Futura, "Avenir Next", sans-serif; letter-spacing: .38em; padding-left: .38em; }
+  main { flex: 1; width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0 28px; }
+
+  .aura { position: relative; width: min(56vw, 30svh, 232px); aspect-ratio: 1; margin-bottom: 40px; }
+  .aura::before, .aura::after { content: ""; position: absolute; border-radius: 50%; background: conic-gradient(from 210deg, var(--ring)); }
+  .aura::before { inset: -9%; filter: blur(34px); opacity: .5; animation: breathe 6s ease-in-out infinite; }
+  .aura::after { inset: 0; }
+  .aura span {
+    position: absolute; inset: 4px; z-index: 1; border-radius: 50%; background: var(--bg);
+    display: grid; place-items: center; padding-bottom: 7%;
+    font: italic 700 min(28vw, 15svh, 116px)/1 Georgia, "Times New Roman", serif;
+  }
+  @keyframes breathe { 50% { opacity: .78; transform: scale(1.05); } }
+
+  h1 { margin: 0 0 10px; max-width: 100%; font: 400 34px/1.15 ui-serif, "New York", Georgia, serif; overflow-wrap: anywhere; }
+  h1.long { font-size: 25px; }
+  .lead { margin: 0 0 32px; color: var(--muted); }
+  .actions { width: 100%; display: grid; gap: 12px; }
+  .actions a {
+    display: block; padding: 16px 20px; border-radius: 999px; font-weight: 400;
+    text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .12s ease-out;
+  }
+  .actions a:active { transform: scale(.97); }
+  .actions a:focus-visible, footer a:focus-visible { outline: 2px solid #B7A6FF; outline-offset: 3px; }
+  .main { background: var(--ink); color: var(--bg); }
+  .second { background: var(--surface); color: var(--ink); }
+  .hint { margin: 22px 0 0; font-size: 15px; color: var(--muted); text-wrap: balance; }
+  footer { font-size: 14px; }
+  footer a { color: var(--muted); display: inline-block; padding: 8px; }
+  @media (max-height: 620px) {
+    main { padding: 26px 0 12px; }
+    .aura { width: 21vh; margin-bottom: 26px; }
+    .aura span { font-size: 11vh; }
+    h1 { font-size: 27px; margin-bottom: 4px; } h1.long { font-size: 21px; }
+    .lead { margin-bottom: 18px; }
+    .actions { gap: 9px; } .actions a { padding: 12px 20px; }
+    .hint { margin-top: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .aura::before { animation: none; } .actions a { transition: none; } }
+</style>
+</head>
+<body>
+<p class="wordmark">AURA</p>
+<main>
+  <div class="aura" aria-hidden="true"><span id="letter">a</span></div>
+  <h1 id="title">AURA</h1>
+  <p class="lead" id="lead">Соцсеть, где у каждого своя аура</p>
+  <div class="actions">
+    <a class="main" id="open" hidden>Открыть профиль</a>
+    <a class="second" id="install" href="https://testflight.apple.com/join/Tvgyv7mU">Установить AURA</a>
+  </div>
+  <p class="hint" id="hint" role="status"></p>
+</main>
+<footer><a id="privacy" href="https://7785610-cmd.github.io/aura-privacy/">Конфиденциальность</a></footer>
+<script>
+(function () {
+  var ru = /^(ru|uk|be|kk)/i.test(navigator.language || "ru");
+  var t = ru ? {
+    lead: "Соцсеть, где у каждого своя аура", inAura: "Профиль в AURA", open: "Открыть профиль", install: "Установить AURA",
+    hint: "Нет приложения? Установите AURA через TestFlight, а потом снова откройте эту ссылку.",
+    failed: "Профиль не открылся? Установите или обновите AURA. Если она уже стоит, откройте эту страницу в Safari.",
+    other: "AURA работает на iPhone. Откройте эту ссылку на нём.", privacy: "Конфиденциальность"
+  } : {
+    lead: "A social network where everyone has an aura", inAura: "Profile on AURA", open: "Open profile", install: "Install AURA",
+    hint: "Don’t have the app? Install AURA with TestFlight, then open this link again.",
+    failed: "Didn’t open? Install or update AURA. If you already have it, open this page in Safari.",
+    other: "AURA runs on iPhone. Open this link on one.", privacy: "Privacy"
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  document.documentElement.lang = ru ? "ru" : "en";
+  // Ник попадает на страницу только как текст и только в том виде, какой разрешает AURA.
+  var raw = (new URLSearchParams(location.search).get("u") || "").replace(/^@/, "").toLowerCase();
+  var nick = /^[a-z0-9._]{3,30}$/.test(raw) ? raw : null;
+  var phone = /iPhone|iPod|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  $("lead").textContent = nick ? t.inAura : t.lead;
+  $("open").textContent = t.open; $("install").textContent = t.install; $("privacy").textContent = t.privacy;
+  $("hint").textContent = phone ? (nick ? t.hint : "") : t.other;
+  if (nick) {
+    $("title").textContent = "@" + nick; document.title = "@" + nick + " – AURA";
+    if (nick.length > 14) $("title").className = "long";
+    $("letter").textContent = (nick.match(/[a-z0-9]/) || ["a"])[0];
+  }
+  if (nick && phone) {
+    $("open").href = "aura://u/" + nick; $("open").hidden = false;
+    $("open").addEventListener("click", function () {
+      setTimeout(function () { if (!document.hidden) $("hint").textContent = t.failed; }, 3000);
+    });
+  } else { $("install").className = "main"; }
+})();
+</script>
+</body>
+</html>
