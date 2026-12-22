@@ -101,6 +101,12 @@
     failed: "Didn’t open? Install or update AURA. If you already have it, open this page in Safari.",
     other: "AURA runs on iPhone. Open this link on one.", privacy: "Privacy"
   };
+  // Приглашение из версии App Store (s=1): ссылка на магазин и ни слова о TestFlight.
+  if (new URLSearchParams(location.search).get("s") === "1") {
+    document.getElementById("install").href = "https://apps.apple.com/app/id6849127957";
+    t.hint = ru ? "Нет приложения? Установите AURA из App Store, а потом снова откройте эту ссылку."
+                : "Don’t have the app? Install AURA from the App Store, then open this link again.";
+  }
   var $ = function (id) { return document.getElementById(id); };
   document.documentElement.lang = ru ? "ru" : "en";
   // Ник попадает на страницу только как текст и только в том виде, какой разрешает AURA.
