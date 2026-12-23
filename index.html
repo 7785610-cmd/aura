@@ -40,6 +40,10 @@
   .aura::before, .aura::after { content: ""; position: absolute; border-radius: 50%; background: conic-gradient(from 210deg, var(--ring)); }
   .aura::before { inset: -9%; filter: blur(34px); opacity: .5; animation: breathe 6s ease-in-out infinite; }
   .aura::after { inset: 0; }
+  /* Приглашение с цветом: кольцо сплетено из нитей, как в приложении. */
+  .aura svg { position: absolute; inset: -16%; width: 132%; height: 132%; z-index: 2; mix-blend-mode: screen; animation: drift 70s linear infinite; }
+  @keyframes drift { to { transform: rotate(360deg); } }
+  .woven::after { display: none; }
   .aura span {
     position: absolute; inset: 4px; z-index: 1; border-radius: 50%; background: var(--bg);
     display: grid; place-items: center; padding-bottom: 7%;
@@ -48,7 +52,7 @@
   @keyframes breathe { 50% { opacity: .78; transform: scale(1.05); } }
 
   h1 { margin: 0 0 10px; max-width: 100%; font: 400 34px/1.15 ui-serif, "New York", Georgia, serif; overflow-wrap: anywhere; }
-  h1.long { font-size: 25px; }
+  h1.long { font-size: 25px; text-wrap: balance; }
   .lead { margin: 0 0 32px; color: var(--muted); }
   .actions { width: 100%; display: grid; gap: 12px; }
   .actions a {
@@ -71,13 +75,13 @@
     .actions { gap: 9px; } .actions a { padding: 12px 20px; }
     .hint { margin-top: 13px; }
   }
-  @media (prefers-reduced-motion: reduce) { .aura::before { animation: none; } .actions a { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .aura::before, .aura svg { animation: none; } .actions a { transition: none; } }
 </style>
 </head>
 <body>
 <p class="wordmark">AURA</p>
 <main>
-  <div class="aura" aria-hidden="true"><span id="letter">a</span></div>
+  <div class="aura" id="aura" aria-hidden="true"><span id="letter">a</span></div>
   <h1 id="title">AURA</h1>
   <p class="lead" id="lead">Соцсеть, где у каждого своя аура</p>
   <div class="actions">
@@ -94,15 +98,20 @@
     lead: "Соцсеть, где у каждого своя аура", inAura: "Профиль в AURA", open: "Открыть профиль", install: "Установить AURA",
     hint: "Нет приложения? Установите AURA через TestFlight, а потом снова откройте эту ссылку.",
     failed: "Профиль не открылся? Установите или обновите AURA. Если она уже стоит, откройте эту страницу в Safari.",
-    other: "AURA работает на iPhone. Откройте эту ссылку на нём.", privacy: "Конфиденциальность"
+    other: "AURA работает на iPhone. Откройте эту ссылку на нём.", privacy: "Конфиденциальность",
+    gift: function (n) { return "@" + n + " дарит вам цвет"; }, giftLead: "Он вплетётся в ваше кольцо в AURA и будет светиться сутки.",
+    take: "Забрать цвет", giftHint: "Нет приложения? Установите AURA, зарегистрируйтесь и снова откройте эту ссылку. Цвет подождёт месяц."
   } : {
     lead: "A social network where everyone has an aura", inAura: "Profile on AURA", open: "Open profile", install: "Install AURA",
     hint: "Don’t have the app? Install AURA with TestFlight, then open this link again.",
     failed: "Didn’t open? Install or update AURA. If you already have it, open this page in Safari.",
-    other: "AURA runs on iPhone. Open this link on one.", privacy: "Privacy"
+    other: "AURA runs on iPhone. Open this link on one.", privacy: "Privacy",
+    gift: function (n) { return "@" + n + " has a color for you"; }, giftLead: "It weaves into your ring on AURA and glows for 24 hours.",
+    take: "Get the color", giftHint: "Don’t have the app? Install AURA, sign up, then open this link again. The color will wait a month."
   };
   // Приглашение из версии App Store (s=1): ссылка на магазин и ни слова о TestFlight.
-  if (new URLSearchParams(location.search).get("s") === "1") {
+  var q = new URLSearchParams(location.search);
+  if (q.get("s") === "1") {
     document.getElementById("install").href = "https://apps.apple.com/app/id6849127957";
     t.hint = ru ? "Нет приложения? Установите AURA из App Store, а потом снова откройте эту ссылку."
                 : "Don’t have the app? Install AURA from the App Store, then open this link again.";
@@ -110,7 +119,7 @@
   var $ = function (id) { return document.getElementById(id); };
   document.documentElement.lang = ru ? "ru" : "en";
   // Ник попадает на страницу только как текст и только в том виде, какой разрешает AURA.
-  var raw = (new URLSearchParams(location.search).get("u") || "").replace(/^@/, "").toLowerCase();
+  var raw = (q.get("u") || "").replace(/^@/, "").toLowerCase();
   var nick = /^[a-z0-9._]{3,30}$/.test(raw) ? raw : null;
   var phone = /iPhone|iPod|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   $("lead").textContent = nick ? t.inAura : t.lead;
@@ -121,8 +130,37 @@
     if (nick.length > 14) $("title").className = "long";
     $("letter").textContent = (nick.match(/[a-z0-9]/) || ["a"])[0];
   }
+  // Цвет от друга: код — только 32 знака, цвет — только из списка.
+  var hues = { think: ["#2F3BFF", "#5A63FF", "#1B23C9"], mystery: ["#9A2BFF", "#C77DFF", "#7209E8"], calm: ["#00C8F0", "#7DEBFF", "#00A3D9"],
+    fresh: ["#18E07A", "#9BFFB0", "#00B85C"], light: ["#FF4FA3", "#FFA8D5", "#FF2D8E"], warm: ["#FF8A00", "#FFB65C", "#FF6A00"],
+    shine: ["#FFD60A", "#FF7A1A", "#FF4FA3", "#9A2BFF", "#00C8F0"], happy: ["#FFD60A", "#FFF29A", "#FFC400"] };
+  var code = /^[0-9a-f]{32}$/.test(q.get("g") || "") ? q.get("g") : null;
+  var tint = Object.prototype.hasOwnProperty.call(hues, q.get("c") || "") ? hues[q.get("c")] : null;
+  if (nick && code && tint) {
+    $("title").textContent = t.gift(nick); $("title").className = "long";
+    document.title = t.gift(nick); $("lead").textContent = t.giftLead; $("open").textContent = t.take;
+    if (phone) $("hint").textContent = t.giftHint;
+    var box = $("aura"); box.className = "aura woven";
+    box.style.setProperty("--ring", tint.concat(tint[0]).join(", "));
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "-100 -100 200 200");
+    for (var i = 0; i < 14; i++) {
+      var phase = i / 14 * 2 * Math.PI, turn = (5 + i % 2) * (i % 2 ? -1 : 1), rnd = Math.abs(Math.sin((i + 9) * 127.1) * 43758.5) % 1, d = "";
+      for (var s = 0; s < 200; s++) {
+        var a = s / 200 * 2 * Math.PI, r = 83 + 9 * (.4 + .6 * rnd) * Math.sin(a * turn + phase) * (.75 + .25 * Math.sin(a * 2 + phase));
+        d += (s ? "L" : "M") + (Math.cos(a) * r).toFixed(2) + " " + (Math.sin(a) * r).toFixed(2);
+      }
+      var line = document.createElementNS(ns, "path");
+      line.setAttribute("d", d + "Z"); line.setAttribute("fill", "none"); line.setAttribute("stroke", tint[i % tint.length]);
+      line.setAttribute("stroke-width", ".9"); line.setAttribute("opacity", ".85"); svg.appendChild(line);
+    }
+    box.appendChild(svg);
+  } else { code = null; }
+  // Ссылка сама не переживёт установку: кладём её в буфер, а AURA предложит вставить.
+  if (nick) $("install").addEventListener("click", function () {
+    try { navigator.clipboard.writeText(location.href).catch(function () {}); } catch (e) {}
+  });
   if (nick && phone) {
-    $("open").href = "aura://u/" + nick; $("open").hidden = false;
+    $("open").href = "aura://u/" + nick + (code ? "?g=" + code : ""); $("open").hidden = false;
     $("open").addEventListener("click", function () {
       setTimeout(function () { if (!document.hidden) $("hint").textContent = t.failed; }, 3000);
     });
